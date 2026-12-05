@@ -2,7 +2,7 @@
 title: "What's safe to delete in Xcode"
 description: "DerivedData, simulators, device support files and archives: which ones rebuild themselves, which ones you should keep, and the commands to clean them."
 cover: /guides/xcode.svg
-order: 7
+order: 11
 audience: developers
 readingMinutes: 6
 tldr:

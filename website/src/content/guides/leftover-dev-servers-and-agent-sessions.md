@@ -3,7 +3,7 @@ title: "Leftover dev servers and agent sessions eating your memory"
 description: "Forgotten dev servers, watchers and idle AI-agent sessions quietly hold gigabytes of memory. How to see what they cost, and how to clear them without breaking anything."
 metaDescription: "Forgotten dev servers, watchers and idle AI-agent sessions quietly hold gigabytes of memory. How to see what they cost and clear them without breaking anything."
 cover: /guides/dev-sessions.svg
-order: 10
+order: 14
 audience: developers
 readingMinutes: 5
 tldr:

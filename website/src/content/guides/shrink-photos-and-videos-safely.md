@@ -2,7 +2,7 @@
 title: "Shrink photos, videos and PDFs safely"
 description: "A practical guide to Furl's Shrink: when lossy compression is worth it, which settings to pick, how to read the preview, what it skips and how to undo."
 cover: /guides/shrink.svg
-order: 4
+order: 7
 audience: everyone
 readingMinutes: 5
 tldr:
@@ -74,4 +74,4 @@ brew install mozjpeg
 - **pngquant** turns on PNG shrinking: it reduces an image to a palette of up to 256 colours, which works well for screenshots and graphics. On test images it made screenshots and interface graphics about 80% smaller and a photo-like PNG 57% smaller. It leaves the file alone if the result would be larger or drop below the minimum quality, and it converts wide-gamut (P3) colour to sRGB, which the item's note tells you.
 - **MozJPEG** is tried alongside Apple's encoder when a JPEG stays a JPEG at its original size. Both are matched to about the same measured quality and the smaller file is kept. It tends to win at lower quality settings: in our tests Apple's encoder won at the default 75%, MozJPEG was 13% smaller at 40%. It's skipped for photos with HDR gain maps or depth data, and if it fails or loses metadata, Apple's result is used.
 
-For how all this compares with lossless compression, and why it can't be undone once the Trash is empty, read [Lossless vs lossy compression](/guides/lossless-vs-lossy-compression/).
+For how all this compares with lossless compression, and why it can't be undone once the Trash is empty, read [Lossless vs lossy compression](/guides/lossless-vs-lossy-compression/). To remove near-identical shots before you shrink anything, see [Find similar and duplicate photos safely](/guides/find-similar-and-duplicate-photos/).

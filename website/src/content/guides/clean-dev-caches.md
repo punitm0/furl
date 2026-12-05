@@ -2,7 +2,7 @@
 title: "Clean node_modules, Docker and other dev caches"
 description: "Package manager caches, forgotten node_modules folders, Docker build cache and local AI models: how to see how big they are and clear them safely."
 cover: /guides/dev-caches.svg
-order: 6
+order: 10
 audience: developers
 readingMinutes: 6
 tldr:
@@ -62,6 +62,8 @@ Tools like Ollama store models in `~/.ollama/models`, often 4 to 40 GB each. Lis
 ollama list
 ollama rm <model>
 ```
+
+LM Studio, Hugging Face and agent worktrees are covered in [Free up disk space used by AI coding tools](/guides/free-up-space-used-by-ai-coding-tools/).
 
 For Docker images, containers and volumes in more depth, see [Free up Docker and iOS Simulator disk space](/guides/docker-and-simulator-disk-space/).
 

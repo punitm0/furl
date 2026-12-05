@@ -9,7 +9,7 @@ tldr:
   - "System Data is everything macOS can't label: system files, swap, caches, developer data and local snapshots."
   - "Caches, logs, build output, Docker and simulators are safe to clear, each with the right tool."
   - "Leave purgeable space and snapshots to macOS, and never touch the system volume."
-updated: 2026-11-18
+updated: 2026-12-05
 ---
 
 **System Settings → General → Storage** often shows a huge grey slice called **System Data**, sometimes 100 GB or more. It sounds like macOS itself, but most of it isn't. It's simply everything macOS couldn't put in another category.
@@ -38,7 +38,7 @@ Purgeable space isn't wasted. macOS clears it automatically when an app asks for
 
 APFS can freeze the state of a volume in a **snapshot**. A snapshot takes almost no space at first, but every file you change or delete afterwards keeps its old blocks around as long as the snapshot exists. Delete a 20 GB folder while a snapshot holds it, and the space doesn't come back.
 
-Time Machine makes **local snapshots** about every hour while your backup disk isn't connected, and keeps them for about a day. macOS updates make one before installing. To list them:
+When it backs up automatically, Time Machine makes **local snapshots** about every hour and keeps them for 24 hours. macOS updates make one before installing. To list them:
 
 ```sh
 tmutil listlocalsnapshots /
@@ -50,7 +50,7 @@ Local snapshots count as purgeable. macOS removes them when space runs low, and 
 tmutil thinlocalsnapshots / 999999999999 4
 ```
 
-That asks macOS to free as much as it can from local snapshots, at the highest urgency. Your backups on the external disk aren't affected. Don't use `diskutil apfs deleteSnapshot` on snapshots you didn't create.
+That asks macOS to free as much as it can from local snapshots, at the highest urgency. Your backups on the external disk aren't affected. Don't use `diskutil apfs deleteSnapshot` on snapshots you didn't create. For more, see [Local Time Machine snapshots: what they are and how to thin them](/guides/local-time-machine-snapshots/).
 
 ## What you can safely get back
 
@@ -72,5 +72,18 @@ Furl's storage bar splits your disk into named slices instead of one grey block.
 - **Free.**
 
 Grey is what you keep. Colour is what you could clear. The numbers are read on your Mac. Nothing is uploaded.
+
+## System Data, explained
+
+In Furl 1.5 and later, click **macOS & system** on the storage bar, then **See what's in System Data**. A sheet breaks the grey slice into the parts above, each with a size and a plain label:
+
+- **Local Time Machine snapshots:** how many there are now, with a **Thin snapshots** button that asks first and lets macOS pick which to remove.
+- **Purgeable space:** clears itself when macOS needs room.
+- **Swap and sleep image:** clears on restart.
+- **App and developer caches:** safe, with a link to Caches & Junk.
+- **App data:** the biggest folders in `~/Library/Application Support`, marked Check first, because apps keep settings and saved work there. Once you have scanned Apps, folders left by apps you removed are flagged, and their leftovers go to the Trash from Apps & Leftovers.
+- **macOS and other system files:** managed by macOS.
+
+Nothing in the sheet deletes files. Thinning snapshots is the only action, and your backup disk isn't touched.
 
 For a step-by-step look at finding big folders yourself, see [Where did my Mac's disk space go?](/guides/where-did-my-disk-space-go/)

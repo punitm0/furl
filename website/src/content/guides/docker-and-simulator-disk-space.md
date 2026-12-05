@@ -3,7 +3,7 @@ title: "Free up Docker and iOS Simulator disk space"
 description: "Docker images, volumes and build cache, plus old Xcode simulators and runtimes, can take 50 GB or more. The commands to see and clear them, and what can't be undone."
 metaDescription: "Docker images, volumes and build cache, plus old Xcode simulators and runtimes, can take 50 GB or more. How to see and clear them, and what can't be undone."
 cover: /guides/docker-sim.svg
-order: 8
+order: 12
 audience: developers
 readingMinutes: 5
 tldr:

@@ -2,7 +2,7 @@
 title: "Stop dev servers your AI agents left running"
 description: "Claude Code, Codex, Cursor, Gemini CLI and Copilot start dev servers and watchers that keep running after the session ends. How to find them and stop them."
 cover: /guides/dev-servers.svg
-order: 9
+order: 13
 audience: developers
 readingMinutes: 4
 tldr:
@@ -57,4 +57,4 @@ The **Processes & Sessions** screen does all of the above for you. It lists proc
 - **From the menu bar.** When leftovers are running, the menu bar shows how many and how much memory they hold, with a **Stop** button. It asks before stopping and they're asked to quit cleanly first.
 - **Optional Auto-Sweep rule, off by default.** Turn on "Leftover dev servers" in Auto-Sweep to stop leftovers automatically once their agent session ended more than an hour ago (you can change the limit).
 
-When the problem is memory rather than one busy port, see [Leftover dev servers and agent sessions eating your memory](/guides/leftover-dev-servers-and-agent-sessions/).
+When the problem is memory rather than one busy port, see [Leftover dev servers and agent sessions eating your memory](/guides/leftover-dev-servers-and-agent-sessions/). For the disk space agents use, see [Free up disk space used by AI coding tools](/guides/free-up-space-used-by-ai-coding-tools/).

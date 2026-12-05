@@ -2,14 +2,14 @@
 title: "Uninstall Mac apps completely"
 description: "Dragging an app to the Trash leaves its caches, containers, preferences and logs behind. Where apps keep their files, and how to remove them all safely."
 cover: /guides/uninstall.svg
-order: 3
+order: 6
 audience: everyone
 readingMinutes: 5
 tldr:
   - "Dragging an app to the Trash leaves its data in `~/Library`, often gigabytes of it."
   - "Remove its folders in Application Support, Caches, Containers and Preferences. Keep Application Support if you might reinstall."
   - "Never remove anything named `com.apple.*`, and be careful with short, generic names."
-updated: 2026-11-18
+updated: 2026-12-05
 ---
 
 To uninstall a Mac app completely, drag it to the Trash, then remove its folders in `~/Library`: Application Support, Caches, Containers and Preferences.
@@ -29,7 +29,7 @@ Almost everything lives in your user Library, `~/Library`. It's hidden in Finder
 - **`Logs`**: log files. Safe.
 - **`WebKit`** and **`HTTPStorages`**: web view storage and cookies. Safe.
 
-Some apps also install things outside `~/Library`: login items and background helpers in `/Library/LaunchAgents` or `/Library/LaunchDaemons`, privileged helpers in `/Library/PrivilegedHelperTools`, or system extensions. If an app came with its own uninstaller, use that for these parts.
+Some apps also install things outside `~/Library`: login items and background helpers in `/Library/LaunchAgents` or `/Library/LaunchDaemons`, privileged helpers in `/Library/PrivilegedHelperTools`, or system extensions. If an app came with its own uninstaller, use that for these parts. For apps you already removed, Furl's **Startup Items** lists launch agents and daemons whose program is gone and marks them as leftovers. It can turn off the ones in your own `~/Library/LaunchAgents`, with Undo. See [What starts with your Mac: login items and launch agents](/guides/login-items-and-launch-agents-on-mac/).
 
 ## Why dragging to the Trash isn't enough
 
@@ -59,11 +59,11 @@ Be careful with names that are too short or too generic. Searching for "Notes" o
 
 ## How Furl handles it
 
-The **Apps & Leftovers** screen shows each app's full footprint: the app itself plus everything it keeps in your Library, split into Application Support, Containers, Caches, Logs, Preferences & saved state, and Web data. Sort by total size or by when you last used each app. Three tabs:
+The **Apps & Leftovers** screen shows each app's full footprint: the app itself plus everything it keeps in your Library, split into Application Support, Containers, Caches, Logs, Preferences & saved state, and Web data. Sort by total size, last opened or name. It's one list:
 
-- **Footprint:** every app with its total size. Select one to see what each part holds and choose what to remove with it: the app only, or the app and its data.
-- **Unused 90+ days:** apps you haven't opened in three months or more, the usual candidates.
-- **Leftovers:** Library folders from apps you already deleted.
+- **Your apps,** each with its total size. Select one to see what each part holds and choose what to remove with it: the app only, or the app and its data.
+- **Removed apps,** at the bottom: Library folders from apps you already deleted, grouped by app.
+- **Filters:** **Not opened in 90+ days** shows the usual candidates, and **Developer tools** lists old Node, Python and Rust versions and old Homebrew versions.
 
 If you want to keep an app but get its space back, you can clear just the parts that rebuild themselves, like caches and logs.
 
@@ -71,6 +71,6 @@ If you want to keep an app but get its space back, you can clear just the parts 
 - Apple's own apps are managed by macOS and can't be removed here.
 - Everything goes to the Trash by default, so you can undo. (Settings has a delete-permanently option; it's off unless you turn it on.)
 
-The **Leftovers** tab lists Library folders that no longer belong to any installed app. Matching is by name, and some apps keep data under a name that doesn't match their bundle, so Furl asks you to review that list before clearing it. Folders that belong to Apple or macOS, and shared Group Containers, are never flagged as leftovers.
+The **Removed apps** group lists Library folders that no longer belong to any installed app. Matching is by name, and some apps keep data under a name that doesn't match their bundle, so Furl asks you to review that list before clearing it. Folders that belong to Apple or macOS, and shared Group Containers, are never flagged as leftovers.
 
 For the rest of the space your Library holds, see [What is System Data on a Mac?](/guides/what-is-system-data-on-mac/)

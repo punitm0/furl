@@ -3,7 +3,7 @@ title: "Lossless vs lossy compression: what's safe to shrink"
 description: "Lossless compression makes files smaller with nothing lost. Lossy compression makes them much smaller by throwing detail away. How Furl's Compress and Shrink do each, and what lossy can cost you."
 metaDescription: "Lossless compression makes files smaller with nothing lost. Lossy throws detail away for much smaller files. How Furl's Compress and Shrink do each."
 cover: /guides/compression.svg
-order: 5
+order: 8
 audience: everyone
 readingMinutes: 7
 tldr:
