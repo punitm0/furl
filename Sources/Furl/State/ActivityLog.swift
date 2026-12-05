@@ -70,6 +70,8 @@ struct ActivityEntry: Codable, Identifiable, Hashable, Sendable {
         case shrink
         /// Format suggestions (e.g. PNG → HEIC). Originals are kept in the Trash.
         case format
+        /// Cloud Cleanup: files made online-only. `items` holds their paths; Undo downloads them again.
+        case cloud
     }
 
     var id = UUID()
@@ -101,6 +103,8 @@ struct ActivityEntry: Codable, Identifiable, Hashable, Sendable {
     var statsEventID: UUID?
     /// Items left alone because they changed since the scan (History shows "N left alone: …").
     var skippedCount: Int?
+    /// Startup Items: plists that were running when turned off, started again after Undo puts them back.
+    var startAgain: [String]?
 
     /// True when this entry's Undo puts originals back over replacements (Compress, Shrink, Format).
     var isReplacement: Bool { kind == .compress || kind == .shrink || kind == .format }
@@ -280,6 +284,27 @@ final class ActivityLog: ObservableObject {
         ))
     }
 
+    /// Startup Items' Turn Off (StartupItems board): the files went to the Trash, and Undo starts the
+    /// ones in `startAgain` again. Returns the entry's id for the toast's Undo.
+    @discardableResult
+    func recordStartupTurnOff(trashed: [TrashedItem], names: [String], startAgain: [String]) -> UUID {
+        let count = trashed.count
+        let entry = ActivityEntry(
+            date: Date(),
+            kind: .cleanup,
+            title: SidebarSection.startupItems.rawValue,
+            detail: count == 1 ? "1 startup item turned off, file moved to the Trash"
+                : "\(count) startup items turned off, files moved to the Trash",
+            sections: [SidebarSection.startupItems.rawValue],
+            itemCount: count,
+            trashed: trashed.map(ActivityTrashedItem.init),
+            items: names,
+            startAgain: startAgain.isEmpty ? nil : startAgain
+        )
+        insert(entry)
+        return entry.id
+    }
+
     /// No Undo: a stopped process can't be brought back. `names` are the leftovers' display names.
     func recordProcessStop(count: Int, bytes: UInt64, automatic: Bool, names: [String] = []) {
         guard count > 0, !suppressProcessStops else { return }
@@ -366,6 +391,27 @@ final class ActivityLog: ObservableObject {
         )
         liveRunEntry[.format] = entry.id
         insert(entry)
+    }
+
+    /// Cloud Cleanup run. Nothing was deleted, so it doesn't count toward "Disk freed"; Undo is
+    /// "Download Again". Returns the entry's id for the screen's toast.
+    @discardableResult
+    func recordCloud(count: Int, bytes: Int64, providers: [String], paths: [String], skipped: Int) -> UUID? {
+        guard count > 0 else { return nil }
+        let clouds = providers.isEmpty ? "the cloud" : ListFormatter.localizedString(byJoining: providers)
+        let entry = ActivityEntry(
+            date: Date(),
+            kind: .cloud,
+            title: "Cloud Cleanup",
+            detail: "\(count) file\(count == 1 ? "" : "s") made online-only · still in \(clouds)",
+            sections: [SidebarSection.cloud.rawValue],
+            itemCount: count,
+            diskBytes: bytes,
+            items: paths,
+            skippedCount: skipped > 0 ? skipped : nil
+        )
+        insert(entry)
+        return entry.id
     }
 
     func recordEmptyTrash(bytes: Int64, count: Int) {
@@ -470,6 +516,8 @@ final class ActivityLog: ObservableObject {
             // Saved before `replaced` existed: only the run still on the Compress screen can be undone.
             return entry.compressRunStart != nil && compress.lastRun?.startedAt == entry.compressRunStart
                 && compress.lastRun?.undoRecords.contains { $0.trashPath != nil } == true
+        case .cloud:
+            return !(entry.items ?? []).isEmpty
         case .processes, .emptyTrash:
             return false
         }
@@ -505,12 +553,26 @@ final class ActivityLog: ObservableObject {
                 DeletionService.restore(items)
             }.value
             markRestored(trashed: outcome.restoredItems)
+            if let paths = entry.startAgain.map(Set.init) {
+                let restored = outcome.restoredItems.map(\.originalPath).filter(paths.contains)
+                await Task.detached(priority: .userInitiated) {
+                    for path in restored { StartupItemsService.startAgain(restoredPath: path) }
+                }.value
+            }
             // What didn't come back stays on the entry; recheck whether any of it is still in the Trash.
             refreshRestorable()
             if outcome.restored > 0 { state.statusBanner = "Restored \(outcome.restored) item(s) from the Trash." }
             if !outcome.errors.isEmpty { state.errorBanner = outcome.errors.joined(separator: "\n") }
             state.refreshDiskInfo()
             await state.rescanAfterRestore(sections: entry.sections.compactMap(SidebarSection.init(rawValue:)))
+        case .cloud:
+            let outcome = await CloudStore.downloadAgain(entry.items ?? [])
+            mutate { $0.id == entry.id } change: { $0.undone = true }
+            if CloudStore.shared.lastRun?.entryID == entry.id { CloudStore.shared.lastRun = nil }
+            state.statusBanner = outcome.started > 0
+                ? "Downloading \(outcome.started) file\(outcome.started == 1 ? "" : "s") again from the cloud."
+                : "These files are already on this Mac."
+            if !outcome.errors.isEmpty { state.errorBanner = outcome.errors.prefix(5).joined(separator: "\n") }
         case .processes, .emptyTrash:
             break
         }

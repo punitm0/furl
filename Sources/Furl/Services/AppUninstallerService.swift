@@ -55,7 +55,7 @@ enum AppUninstallerService {
     ]
 
     /// One app bundle found on disk, before anything is measured.
-    private struct BundleCandidate: Sendable {
+    struct BundleCandidate: Sendable {
         let url: URL
         let isSystem: Bool
         let bundleID: String
@@ -214,7 +214,8 @@ enum AppUninstallerService {
         )
     }
 
-    private static func listAppBundles(home: String) -> [BundleCandidate] {
+    /// Every app bundle in the Applications folders (also used by Startup Items to match owners).
+    static func listAppBundles(home: String) -> [BundleCandidate] {
         let fm = FileManager.default
         let appDirs = [
             "/Applications",

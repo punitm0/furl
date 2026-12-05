@@ -194,6 +194,9 @@ struct ActivityRowModel: Identifiable {
     let skippedCount: Int
     /// Counts toward "Disk freed" / "Cleanups undone" (not Trash empties, processes or compress).
     let isCleanup: Bool
+    /// CloudCleanup board: the History row's action reads "Download Again" and its amount is blue.
+    var undoTitle = "Undo"
+    var amountColor: Color?
     let source: Source
 
     init(entry: ActivityEntry, canUndo: Bool) {
@@ -238,6 +241,13 @@ struct ActivityRowModel: Identifiable {
             accent = Theme.accentTeal
             disk = 0
             isCleanup = false
+        case .cloud:
+            systemImage = "icloud"
+            accent = Theme.accentBlue
+            disk = entry.diskBytes
+            isCleanup = false
+            undoTitle = "Download Again"
+            amountColor = Theme.memory
         case .emptyTrash:
             systemImage = "trash.slash"
             accent = Theme.accentGray
@@ -387,15 +397,17 @@ private struct ActivityRow: View {
             }
             Group {
                 if row.canUndo {
-                    Button("Undo", action: onUndo)
+                    Button(row.undoTitle, action: onUndo)
                         .buttonStyle(SweepButtonStyle(kind: .secondary, height: 28))
                         .disabled(isBusy)
-                        .help("Put these items back where they were")
+                        .help(row.undoTitle == "Undo" ? "Put these items back where they were"
+                              : "Download these files to this Mac again")
                 } else {
                     Color.clear
                 }
             }
-            .frame(width: 64, alignment: .trailing)
+            // "Download Again" (Cloud Cleanup) needs more room than "Undo".
+            .frame(width: row.undoTitle == "Undo" ? 64 : 124, alignment: .trailing)
         }
         .padding(.vertical, 10)
     }
@@ -410,7 +422,7 @@ private struct ActivityRow: View {
         if row.disk > 0 {
             var text = FileSizeHelper.formatBytes(row.disk)
             if row.memory > 0 { text += " + \(FileSizeHelper.formatBytes(row.memory)) memory" }
-            return (text, row.isCleanup ? Theme.sweep : Theme.inkSecondary)
+            return (text, row.amountColor ?? (row.isCleanup ? Theme.sweep : Theme.inkSecondary))
         }
         return nil
     }

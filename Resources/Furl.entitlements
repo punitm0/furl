@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Hardened runtime blocks Apple Events without this. Furl asks Finder to empty the Trash
+         (DeletionService) when it can't read ~/.Trash itself. Nothing else needs an entitlement:
+         notifications, login items, running git/brew through ShellRunner and Full Disk Access
+         all work under the hardened runtime as is. -->
+    <key>com.apple.security.automation.apple-events</key>
+    <true/>
+</dict>
+</plist>

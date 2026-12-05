@@ -4,7 +4,9 @@ import SwiftUI
 struct ContentView: View {
     @ObservedObject var state: AppState
     @ObservedObject private var processes = ProcessesStore.shared
+    @ObservedObject private var startup = StartupItemsStore.shared
     @ObservedObject private var compress = AppServices.compress
+    @ObservedObject private var cloud = CloudStore.shared
     @ObservedObject private var support = SupportStore.shared
     @ObservedObject private var inspector = InspectorStore.shared
     @ObservedObject private var reportProblem = ReportProblemStore.shared
@@ -12,6 +14,7 @@ struct ContentView: View {
     @State private var errorExpanded = false
     @State private var didRunLaunchScan = false
     @ObservedObject private var onboarding = OnboardingStore.shared
+    @ObservedObject private var commandBar = CommandBarStore.shared
 
     var body: some View {
         // WelcomeAccess board: first run covers the window, then the Overview (and the launch
@@ -49,12 +52,18 @@ struct ContentView: View {
                         SmartReviewView(state: state)
                     case .processes:
                         ProcessesView(store: processes)
+                    case .startupItems:
+                        StartupItemsView(state: state, store: startup)
                     case .compress:
                         CompressView(store: compress)
+                    case .cloud:
+                        CloudCleanupView(store: cloud)
                     case .activity:
                         ActivityView(state: state, compress: compress)
                     case .find:
                         FindView(state: state, store: inspector)
+                    case .security:
+                        SecurityView(store: SecurityStore.shared)
                     }
                 }
                 .id(state.selectedSection)
@@ -144,8 +153,16 @@ struct ContentView: View {
                 }
             }
         }
+        // CommandBar board: ⌘K panel over the whole window, sidebar included.
+        .overlay {
+            if commandBar.isPresented {
+                CommandBarOverlay(state: state, store: commandBar)
+            }
+        }
         .task {
             state.refreshDiskInfo()
+            // Cheap (a few folders and launchctl calls), so the sidebar badge is ready without a visit.
+            Task { await startup.refresh() }
             if state.scanOnLaunch && !didRunLaunchScan {
                 didRunLaunchScan = true
                 // FirstScan board: a brand-new install waits on the Overview's "before" hero, where the
@@ -380,9 +397,12 @@ struct ContentView: View {
         case .duplicates: return state.isScanningDuplicates
         case .smartReview: return state.isScanningSmart || state.isReviewingSmart
         case .processes: return false
+        case .startupItems: return startup.isLoading
         case .compress: return compress.isScanning
+        case .cloud: return cloud.isScanning
         case .activity: return false
         case .find: return false
+        case .security: return false
         }
     }
 
@@ -422,9 +442,14 @@ struct ContentView: View {
         case .processes:
             let count = processes.leftoverCount
             return count > 0 ? .count("\(count)", memory: true) : (processes.hasLoaded ? .empty : nil)
+        case .startupItems:
+            let count = startup.actionableCount
+            return count > 0 ? .count("\(count)", memory: false) : (startup.hasLoaded ? .empty : nil)
         case .compress:
             return size(compress.estimatedSavingsBytes, scanned: compress.scanResult != nil)
-        case .activity, .find:
+        case .cloud:
+            return size(cloud.staleBytes, scanned: cloud.hasScanned)
+        case .activity, .find, .security:
             return nil
         }
     }

@@ -28,11 +28,28 @@ export type Release = {
 
 export const releases: Release[] = [
   {
+    version: "1.5.0",
+    date: "5 December 2026",
+    title: "Know your Mac",
+    lead: "System Data explained, cloud files you can leave in the cloud, and a look at what starts with your Mac.",
+    meta: "macOS 14 or later · Apple silicon and Intel · 15 MB",
+    new: [
+      { lead: "System Data", text: "Click macOS & system on the storage bar to see what's inside it: local Time Machine snapshots, app data, caches, swap and purgeable space, each with what it is and whether you can clear it. Old local snapshots can be thinned in one step." },
+      { lead: "Cloud Cleanup", text: "Files already safe in iCloud Drive can become online-only, so they stop taking space on your Mac. Nothing is deleted, and they download again when you open them." },
+      { lead: "Similar photos", text: "Duplicates also finds near-identical photos and old screenshots. Furl suggests the best shot to keep and never ticks it." },
+      { lead: "Startup Items", text: "See everything that starts with your Mac, which app it belongs to, and which ones belong to apps you've already removed. Turn off your own with Undo." },
+      { lead: "Security", text: "A short checklist of the protections built into macOS, such as FileVault, Gatekeeper and the firewall. Furl only reads them and links to System Settings." },
+      { lead: "Command bar", text: "Press ⌘K to jump to any section or action from the keyboard." },
+    ],
+    improved: [
+      { lead: "Signed by Apple", text: "Furl is now signed with a Developer ID and notarized by Apple, so it opens without the Open Anyway step. Because the signature changed, macOS may ask you to turn on Full Disk Access for Furl once more." },
+    ],
+  },
+  {
     version: "1.4.0",
     date: "21 November 2026",
     title: "First ten minutes",
     lead: "Installing, the first scan and the first clean are shorter and calmer.",
-    meta: "macOS 14 or later · Apple silicon and Intel · 13 MB",
     new: [
       { lead: "Move to Applications", text: "Opened from the disk image or Downloads, Furl offers to move itself to Applications, then ejects the disk image. Replacing an older copy moves it to the Trash first." },
       { lead: "Welcome", text: "First launch is two short screens: Furl's two promises, then Full Disk Access with the same steps as the website. Without it, each screen says calmly that totals will be lower." },

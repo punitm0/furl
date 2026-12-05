@@ -1,0 +1,74 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import StructuredData from "../components/StructuredData.astro";
+import { site, githubPath } from "../site.config";
+import { aboutPage, breadcrumbs } from "../lib/structuredData";
+
+// A short letter from the maker. No board in the design file covers it, so it reuses the
+// privacy/legal page type (doc-hero, doc-section) in one narrow column, without the table of contents.
+const CONTACT_EMAIL = "hello@getfurl.app";
+---
+<Base
+  title="About: why I'm building Furl · Furl"
+  description="A short note from the maker of Furl, the free, open-source Mac cleaner that explains what it found, uses the Trash first and keeps your files on your Mac."
+>
+  <Header />
+  <main id="main" class="doc-page about-page">
+    <div class="doc-content">
+      <div class="doc-hero">
+        <span class="doc-eyebrow">ABOUT</span>
+        <h1>Why I'm building Furl</h1>
+        <p>A Mac cleaner that shows you what it found, why it's safe to remove, and how to get it back.</p>
+      </div>
+
+      <section class="doc-section about-letter" aria-label="A note from the maker">
+        <p>Furl is for anyone whose Mac keeps running out of space and who wants to know why.</p>
+
+        <p>If you write code, a lot of that space is yours, just forgotten. Git worktrees for branches that were merged long ago. <code>node_modules</code> in projects you haven't opened in months. Xcode DerivedData. Dev servers and simulators that an AI coding agent started and left running. Add the usual caches, old installers and app leftovers, and the disk fills up quietly.</p>
+
+        <p>Most cleaners ask you to trust one big button. You don't see what goes or why, and if something goes wrong there's no way back. I don't think you should have to clean your Mac that way.</p>
+
+        <p>So Furl explains first. Every item comes with the reason it's safe to remove. Cleanups go to the Trash by default, and History lets you undo them, even after a relaunch. The few actions that delete for good are clearly marked and never selected for you. If Furl isn't sure something is safe, it doesn't offer it.</p>
+
+        <p>Your files stay on your Mac. Furl never sends file names, paths or contents anywhere. Everything it does send, like the anonymous counter of space freed, is listed on the <a href="/privacy">privacy page</a>.</p>
+
+        <p>Furl is a native Mac app, free and open source under the MIT license. You can read every line on <a href={site.githubUrl}>GitHub</a>, and pay what you like, including nothing. Every feature is the same either way.</p>
+
+        <p>The goal is simple: get your space back, and always know what happened to it.</p>
+      </section>
+
+      <div class="about-signature">
+        <strong>Punit</strong>
+        <span>Maker of Furl</span>
+      </div>
+
+      <p class="about-contact">Questions, ideas or something Furl got wrong? Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or <a href={githubPath("/issues/new")}>open an issue on GitHub</a>.</p>
+    </div>
+  </main>
+  <Footer />
+  <StructuredData graph={[aboutPage(), breadcrumbs([{ name: "Home", path: "/" }, { name: "About", path: "/about/" }])]} />
+</Base>
+
+<style>
+  .about-page .doc-content { max-width: 720px; margin: 0 auto; }
+  .about-letter { gap: 20px; }
+  .about-letter a, .about-contact a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .about-letter code { font-size: 0.92em; }
+  .about-signature { display: flex; flex-direction: column; gap: 4px; }
+  .about-signature strong { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--ink); }
+  .about-signature span { font-size: 15px; color: var(--text-2); }
+  .about-contact {
+    margin: 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-body);
+  }
+  @media (max-width: 640px) {
+    .about-letter { gap: 16px; }
+    .about-contact { font-size: 15px; }
+  }
+</style>

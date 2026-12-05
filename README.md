@@ -85,7 +85,7 @@ Or run the unbundled binary directly (notifications are off when it isn't inside
 swift run Furl
 ```
 
-To make a DMG, run `./scripts/make_dmg.sh` after `build_app.sh`. It asks for permission to control Finder so it can lay out the window. Builds are ad-hoc signed, not notarized, so macOS shows the "Open Anyway" step on first launch.
+To make a DMG, run `./scripts/make_dmg.sh` after `build_app.sh`. It asks for permission to control Finder so it can lay out the window. With a Developer ID Application certificate in your keychain, `build_app.sh` signs with it (hardened runtime) and `make_dmg.sh` notarizes and staples the app and the DMG; the one-time setup is in the headers of `scripts/build_app.sh` and `scripts/notarize.sh`. Without a certificate, builds are ad-hoc signed and macOS shows the "Open Anyway" step on first launch.
 
 `make_dmg.sh` also writes `build/Furl.dmg.sha256` and `build/Furl.dmg.sig`, which Furl's self-update needs. See [docs/releasing.md](docs/releasing.md) for the signing key and the release checklist.
 

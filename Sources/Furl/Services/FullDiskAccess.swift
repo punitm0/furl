@@ -4,10 +4,12 @@ import Foundation
 
 /// Full Disk Access status and the "Furl was updated" banner (UpdatePermissions board).
 ///
-/// Furl is ad-hoc signed, so macOS treats every new version as a new app and forgets
-/// Full Disk Access. This remembers the last version that ran and the version the user
-/// updated to; the Overview banner shows on every launch of that version until Full Disk
-/// Access is back on or the user dismisses it for that version (design decision, round 2).
+/// Furl 1.4 and earlier were ad-hoc signed, so macOS treated every new version as a new app and
+/// forgot Full Disk Access. Developer ID builds keep it, except once when updating from an ad-hoc one
+/// (or for anyone building Furl themselves without a certificate). This remembers the last version
+/// that ran and the version the user updated to; the Overview banner shows on every launch of that
+/// version until Full Disk Access is back on or the user dismisses it for that version (design
+/// decision, round 2).
 @MainActor
 final class FullDiskAccess: ObservableObject {
     static let shared = FullDiskAccess()

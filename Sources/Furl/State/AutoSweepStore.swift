@@ -103,6 +103,7 @@ struct AutoSweepRun: Codable, Identifiable, Hashable, Sendable {
         case notification = "Notification"
         case shortcuts = "Shortcuts"
         case overview = "Overview"
+        case commandBar = "Command bar"
     }
 
     var id = UUID()

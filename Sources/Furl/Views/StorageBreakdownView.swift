@@ -7,6 +7,8 @@ struct StorageBreakdownCard: View {
     @State private var snapshot: VolumeSnapshot?
     @State private var selected: StorageSlice?
     @State private var hovered: StorageSlice?
+    /// SystemData board: the "System Data, explained" sheet, opened from the macOS & system explainer.
+    @State private var showSystemData = false
     @Environment(\.colorScheme) private var colorScheme
 
     init(state: AppState, selected: StorageSlice? = nil, snapshot: VolumeSnapshot? = nil) {
@@ -28,7 +30,8 @@ struct StorageBreakdownCard: View {
                 .foregroundStyle(Theme.inkSecondary)
             legend(breakdown)
             if let selected, let entry = breakdown.entry(selected) {
-                StorageSliceExplainer(state: state, entry: entry, snapshot: snapshot ?? .empty) {
+                StorageSliceExplainer(state: state, entry: entry, snapshot: snapshot ?? .empty,
+                                      onExplainSystemData: { showSystemData = true }) {
                     self.selected = nil
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
@@ -36,6 +39,9 @@ struct StorageBreakdownCard: View {
         }
         .card(padding: 20)
         .animation(.easeInOut(duration: 0.2), value: selected)
+        .sheet(isPresented: $showSystemData) {
+            SystemDataSheet(state: state, snapshot: snapshot ?? .empty) { showSystemData = false }
+        }
         .task(id: state.diskUsage.availableBytes) {
             snapshot = await Task.detached(priority: .utility) {
                 StorageBreakdownService.snapshot()
@@ -258,6 +264,8 @@ struct StorageSliceExplainer: View {
     @ObservedObject var state: AppState
     let entry: StorageBreakdown.Entry
     let snapshot: VolumeSnapshot
+    /// Opens the System Data sheet; only the macOS & system slice offers it.
+    var onExplainSystemData: (() -> Void)? = nil
     let onClose: () -> Void
 
     private struct Destination: Identifiable {
@@ -293,12 +301,22 @@ struct StorageSliceExplainer: View {
             }
 
             let destinations = self.destinations
-            if !destinations.isEmpty {
+            if !destinations.isEmpty || explainsSystemData {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Where to go")
                         .font(Theme.caption.weight(.semibold))
                         .foregroundStyle(Theme.inkSecondary)
                     FlowRow(spacing: 8) {
+                        if explainsSystemData, let onExplainSystemData {
+                            Button(action: onExplainSystemData) {
+                                HStack(spacing: 6) {
+                                    Text("See what's in System Data")
+                                    Image(systemName: "arrow.right")
+                                        .font(.system(size: 10, weight: .semibold))
+                                }
+                            }
+                            .buttonStyle(SweepButtonStyle(kind: .primary, height: 30))
+                        }
                         ForEach(destinations) { dest in
                             Button {
                                 state.selectedSection = dest.section
@@ -326,6 +344,8 @@ struct StorageSliceExplainer: View {
         .background(Theme.surfaceSubtle, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
     }
+
+    private var explainsSystemData: Bool { entry.slice == .system && onExplainSystemData != nil }
 
     private func block(title: String, text: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {

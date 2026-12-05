@@ -862,7 +862,7 @@ final class AppState: ObservableObject {
             case .largeFiles: await scanLargeFiles()
             case .duplicates: await scanDuplicates()
             case .smartReview: await scanSmartReview()
-            case .dashboard, .disk, .processes, .compress, .activity, .find: break
+            case .dashboard, .disk, .processes, .startupItems, .compress, .cloud, .activity, .find, .security: break
             }
         }
     }

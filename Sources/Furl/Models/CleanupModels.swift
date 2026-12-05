@@ -7,6 +7,8 @@ enum SidebarGroup: String, CaseIterable, Identifiable, Sendable {
     case freeUpSpace = "Free up space"
     /// SimplerNav: frees memory and ports, not disk.
     case runningNow = "Running now"
+    /// Startup items and Security: how the Mac itself is doing, not disk space.
+    case macHealth = "Mac health"
     case explore = "Explore"
 
     var id: String { rawValue }
@@ -29,7 +31,11 @@ enum SidebarSection: String, CaseIterable, Identifiable, Sendable {
     case largeFiles = "Large Files"
     case apps = "Apps & Leftovers"
     case compress = "Compress"
+    case cloud = "Cloud Cleanup"
     case processes = "Processes & Sessions"
+    /// StartupItems board: what starts with the Mac.
+    case startupItems = "Startup Items"
+    case security = "Security"
     /// What's big and What grew (was Space Map and Snapshots).
     case disk = "Disk"
     case activity = "History"
@@ -49,7 +55,10 @@ enum SidebarSection: String, CaseIterable, Identifiable, Sendable {
         case "Large Files": self = .largeFiles
         case "Apps & Leftovers": self = .apps
         case "Compress": self = .compress
+        case "Cloud Cleanup": self = .cloud
         case "Processes & Sessions": self = .processes
+        case "Startup Items": self = .startupItems
+        case "Security": self = .security
         case "Disk", "Space Map", "Snapshots": self = .disk
         case "History": self = .activity
         case "Find": self = .find
@@ -60,8 +69,9 @@ enum SidebarSection: String, CaseIterable, Identifiable, Sendable {
     var group: SidebarGroup {
         switch self {
         case .dashboard: return .overview
-        case .smartReview, .junk, .worktrees, .duplicates, .largeFiles, .apps, .compress: return .freeUpSpace
+        case .smartReview, .junk, .worktrees, .duplicates, .largeFiles, .apps, .compress, .cloud: return .freeUpSpace
         case .processes: return .runningNow
+        case .startupItems, .security: return .macHealth
         case .disk, .activity, .find: return .explore
         }
     }
@@ -78,8 +88,11 @@ enum SidebarSection: String, CaseIterable, Identifiable, Sendable {
         case .duplicates: return "doc.on.doc"
         case .smartReview: return "sparkles"
         case .processes: return "memorychip"
+        case .startupItems: return "power"
         case .compress: return "arrow.down.right.and.arrow.up.left"
+        case .cloud: return "icloud"
         case .find: return "magnifyingglass"
+        case .security: return "lock.shield"
         }
     }
 }
@@ -656,6 +669,7 @@ final class ScanProgress: @unchecked Sendable {
     var phase: String { lock.lock(); defer { lock.unlock() }; return _phase }
     var isCancelled: Bool { lock.lock(); defer { lock.unlock() }; return _cancelled }
     var current: String { lock.lock(); defer { lock.unlock() }; return _current }
+    var steps: (done: Int, total: Int) { lock.lock(); defer { lock.unlock() }; return (_stepsDone, _stepsTotal) }
     /// 0...1 once a total is known, nil while it isn't.
     var fraction: Double? {
         lock.lock(); defer { lock.unlock() }

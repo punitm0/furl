@@ -2,7 +2,11 @@
 // Renders the DMG window background (InstallHandoff board, "DMG window · 660 × 400 pt") at 1x and 2x.
 // Finder draws the two icons and their names on top: Furl.app at (170,196), Applications at (490,196).
 //
-//   swift scripts/make_dmg_background.swift [version] [output-folder]
+//   swift scripts/make_dmg_background.swift [version] [output-folder] [unsigned|notarized]
+//
+// "unsigned" (the default, matching the committed Resources/dmg images) shows how to get past macOS's
+// "Not Opened" warning. "notarized" is for Developer ID builds, which open normally: the help line is
+// replaced by a single plain line in the same place (no design board for it yet).
 //
 // Defaults: the version in scripts/build_app.sh's Info.plist, and Resources/dmg. scripts/make_dmg.sh
 // runs this with the built app's version, so the footer always matches the build.
@@ -24,7 +28,9 @@ func versionFromBuildScript() -> String {
 }
 
 let version = arguments.count > 1 && !arguments[1].isEmpty ? arguments[1] : versionFromBuildScript()
-let outputFolder = arguments.count > 2 ? URL(fileURLWithPath: arguments[2]) : root.appendingPathComponent("Resources/dmg")
+let outputFolder = arguments.count > 2 && !arguments[2].isEmpty
+    ? URL(fileURLWithPath: arguments[2]) : root.appendingPathComponent("Resources/dmg")
+let isNotarized = arguments.count > 3 && arguments[3] == "notarized"
 
 func color(_ hex: UInt32) -> NSColor {
     NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
@@ -84,12 +90,17 @@ func renderBackground() {
     // New in 1.4.0: what to do after the drag, centred under the arrow at y 222–238.
     draw(text("Then open Furl from Applications", font(12.5, .semibold), sweep), centerX: width / 2, top: 222)
 
-    draw(text("Furl is open source and not notarized yet, so macOS asks you to approve it once.", font(11.5, .semibold), ink),
-         centerX: width / 2, top: 302)
-    let help = NSMutableAttributedString(attributedString: text("Saw “Furl” Not Opened? Click Done, then ", font(11.5), inkSecondary))
-    help.append(text("System Settings › Privacy & Security › Open Anyway", font(11.5, .bold), ink))
-    help.append(text(".", font(11.5), inkSecondary))
-    draw(help, centerX: width / 2, top: 322)
+    if isNotarized {
+        draw(text("Furl is open source and notarized by Apple, so it opens like any other app.", font(11.5, .semibold), ink),
+             centerX: width / 2, top: 302)
+    } else {
+        draw(text("Furl is open source and not notarized yet, so macOS asks you to approve it once.", font(11.5, .semibold), ink),
+             centerX: width / 2, top: 302)
+        let help = NSMutableAttributedString(attributedString: text("Saw “Furl” Not Opened? Click Done, then ", font(11.5), inkSecondary))
+        help.append(text("System Settings › Privacy & Security › Open Anyway", font(11.5, .bold), ink))
+        help.append(text(".", font(11.5), inkSecondary))
+        draw(help, centerX: width / 2, top: 322)
+    }
 
     // Footer: 46 pt bar with a hairline on top.
     let footerTop = height - 46

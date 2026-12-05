@@ -11,6 +11,9 @@ private final class DuplicatesViewModel: ObservableObject {
 struct DuplicatesView: View {
     @ObservedObject var state: AppState
     @StateObject private var vm = DuplicatesViewModel()
+    @ObservedObject private var similar = SimilarPhotosStore.shared
+    /// SimilarPhotos board: Identical files | Similar photos.
+    @AppStorage("duplicatesMode") private var mode: DuplicatesMode = .identical
 
     private var filteredGroups: [DuplicateGroup] {
         guard !vm.searchText.isEmpty else { return state.duplicateGroups }
@@ -50,9 +53,42 @@ struct DuplicatesView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScreenHeader(title: "Duplicates", subtitle: "Identical files. Keep one copy and clear the rest. Some copies already share space; removing them frees nothing.") {
+            ScreenHeader(title: "Duplicates", subtitle: mode == .similar
+                         ? "Near-identical photos and old screenshots. Keep the best shot and clear the rest."
+                         : "Identical files. Keep one copy and clear the rest. Some copies already share space; removing them frees nothing.") {
                 HeaderSearchField(text: $vm.searchText, prompt: "Filter by file name or path")
             }
+            if mode == .similar {
+                SimilarPhotosPane(state: state, store: similar, mode: $mode, searchText: vm.searchText)
+            } else {
+                identicalContent
+            }
+        }
+        .navigationTitle("Duplicates")
+        // A Disk row's Clean / Review / Pick files opens this section filtered to its folder.
+        .onAppear {
+            if let filter = state.takeHandoffFilter(for: .duplicates) {
+                vm.searchText = filter
+                mode = .identical
+            }
+        }
+        .cleanSlateScreen()
+        .confirmationDialog(
+            "Remove \(selectedFiles.count) duplicate file\(selectedFiles.count == 1 ? "" : "s")?",
+            isPresented: $vm.showConfirmDialog,
+            titleVisibility: .visible
+        ) {
+            Button("\(state.deletionMode.rawValue) (\(FileSizeHelper.formatBytes(selectedBytes)))", role: .destructive) {
+                Task { await state.cleanSelectedDuplicates() }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(confirmMessage)
+        }
+    }
+
+    private var identicalContent: some View {
+        VStack(spacing: 0) {
             toolbarBar
             if vm.showFolders {
                 foldersPanel
@@ -133,22 +169,6 @@ struct DuplicatesView: View {
                 )
             }
         }
-        .navigationTitle("Duplicates")
-        // A Disk row's Clean / Review / Pick files opens this section filtered to its folder.
-        .onAppear { if let filter = state.takeHandoffFilter(for: .duplicates) { vm.searchText = filter } }
-        .cleanSlateScreen()
-        .confirmationDialog(
-            "Remove \(selectedFiles.count) duplicate file\(selectedFiles.count == 1 ? "" : "s")?",
-            isPresented: $vm.showConfirmDialog,
-            titleVisibility: .visible
-        ) {
-            Button("\(state.deletionMode.rawValue) (\(FileSizeHelper.formatBytes(selectedBytes)))", role: .destructive) {
-                Task { await state.cleanSelectedDuplicates() }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(confirmMessage)
-        }
     }
 
     private var confirmMessage: String {
@@ -166,6 +186,8 @@ struct DuplicatesView: View {
 
     private var toolbarBar: some View {
         HStack(spacing: 12) {
+            DiskSegmented(options: DuplicatesMode.allCases, selection: $mode, title: \.title, height: 20)
+
             Menu {
                 ForEach(DuplicateKeepRule.allCases) { rule in
                     Button(rule.rawValue) { state.autoSelectDuplicates(keeping: rule) }

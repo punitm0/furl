@@ -22,13 +22,25 @@ duplicates, large files, compression and lossy shrink, leftover dev processes. T
 swift build                          # debug build of everything
 swift test                           # FurlTests (XCTest, @testable import Furl)
 swift run Furl                       # run unbundled (notifications are off outside an app bundle)
-./scripts/build_app.sh               # release app bundle in build/Furl.app (ad-hoc signed)
-./scripts/make_dmg.sh                # DMG from build/Furl.app (needs Finder automation permission)
+./scripts/build_app.sh               # release app bundle in build/Furl.app (Developer ID if present, else ad-hoc)
+./scripts/make_dmg.sh                # DMG from build/Furl.app (needs Finder automation permission);
+                                     # notarizes + staples app and DMG when the app is Developer ID signed
+./scripts/notarize.sh app|dmg        # notarize/staple one step by hand (make_dmg.sh calls it)
 swift run -c release ScanBench new   # scan-engine benchmark; run before and after scan changes
 
 cd stats-worker && npm ci && npm run typecheck && npm test
 cd website && npm ci && npm run build && npm run check
 ```
+
+Release signing, one-time setup on the release Mac (never put the Apple ID password or app-specific password
+in the repo, a script or an env var):
+
+1. Xcode › Settings › Accounts › team › Manage Certificates… › + › **Developer ID Application**. Check with
+   `security find-identity -v -p codesigning`. `FURL_SIGN_IDENTITY` overrides the auto-detected identity
+   (`-` forces ad-hoc).
+2. Make an app-specific password at account.apple.com, then
+   `xcrun notarytool store-credentials notary-profile --apple-id <Apple ID> --team-id <TEAMID>` (it prompts for
+   the password). `FURL_NOTARY_PROFILE` overrides the profile name.
 
 Swift 6.0 tools, macOS 14 minimum, no third-party Swift packages. App tests live in `Tests/FurlTests`; the
 worker has vitest tests. Build with zero new warnings.

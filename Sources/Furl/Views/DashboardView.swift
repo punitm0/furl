@@ -69,6 +69,12 @@ struct DashboardView: View {
         }
         // Undo (here, in History or with ⌥⌘Z) changes the history; the Trash line must follow it.
         .onReceive(autoSweep.$history.dropFirst()) { _ in refreshFurlTrash() }
+        // Command bar › Empty Furl’s Items from the Trash…: the same confirm as the Trash line.
+        .onReceive(CommandBarStore.shared.$pendingEmptyFurlTrash) { pending in
+            guard pending else { return }
+            CommandBarStore.shared.pendingEmptyFurlTrash = false
+            startEmptyFurlItems()
+        }
         .confirmationDialog(
             emptyPlan?.isPartial == true ? "Some items are no longer in the Trash" : "Empty Furl’s items from the Trash?",
             isPresented: $confirmEmptyFurlItems,

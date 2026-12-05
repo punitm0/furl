@@ -23,7 +23,7 @@ export const header = `# Furl
 - Runs on macOS 14 Sonoma or later, Apple silicon and Intel. Smart Review's on-device model needs macOS 26 with Apple Intelligence; without it Smart Review uses its rules only.
 ${site.checkoutUrl ? "- Pay what you like, including $0. Every feature is free either way.\n" : "- Every feature is free.\n"}- Open source under MIT: ${site.githubUrl}
 - Download: ${site.downloadUrl}
-- Builds are ad-hoc signed, not notarized: the first launch needs System Settings → Privacy & Security → Open Anyway (${SITE}/install/).
+- Builds are signed with a Developer ID and notarized by Apple, so Furl opens like any other app. Furl 1.4 and earlier weren't notarized and need a one-time Open Anyway step (${SITE}/install/).
 - Furl checks for updates once a day and can install them and relaunch. Each update is verified against Furl's signature first. The check can be turned off in Settings.
 
 ## Features
@@ -53,10 +53,11 @@ ${site.checkoutUrl ? "- Pay what you like, including $0. Every feature is free e
 export const pages = `## Pages
 
 - [Home](${SITE}/): what Furl does, screenshots and download
-- [Opening Furl the first time](${SITE}/install/): the one-time Open Anyway step on macOS
+- [Opening Furl the first time](${SITE}/install/): the one-time Open Anyway step for Furl 1.4 and earlier
 - [Privacy](${SITE}/privacy/): everything Furl sends over the network, and when
 - [Changelog](${SITE}/changelog/): release notes
 - [Guides](${SITE}/guides/): plain-language guides to freeing space on a Mac
+- [About](${SITE}/about/): a short note from the maker on why Furl explains first, uses the Trash and keeps files on the Mac
 - [Source code](${site.githubUrl}): the app, the stats Worker and this website
 `;
 

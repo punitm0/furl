@@ -12,7 +12,8 @@ extension AppState {
             case .duplicates: await scanDuplicates()
             case .smartReview: await scanSmartReview()
             case .disk: markSpaceMapStale()
-            case .dashboard, .worktrees, .processes, .compress, .activity, .find: break
+            case .startupItems: await StartupItemsStore.shared.refresh()
+            case .dashboard, .worktrees, .processes, .compress, .cloud, .activity, .find, .security: break
             }
         }
     }

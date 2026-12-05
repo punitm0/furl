@@ -10,6 +10,25 @@ enum UpdateConfig {
     /// Empty: in-place install is off and the update card falls back to opening the release page.
     static let signingPublicKey = "IzXy9HA7PbGEyWsH0+ob6bwtc5i6Zdn/tAunuFUkk1E="
 
+    /// Apple Developer team that signs release builds (from 1.5.0). Public: it's in every signed copy.
+    static let developerTeamID = "GPZN24D8V9"
+
+    /// What a downloaded Furl's code signature must satisfy: our bundle id, signed by our Developer ID team.
+    /// Update-test copies are ad-hoc signed, so debug builds in test mode check only the id.
+    static var codeRequirement: String {
+        #if DEBUG
+        if let requirementOverrideForTests { return requirementOverrideForTests }
+        if UpdateTestMode.isActive { return "identifier \"\(bundleIdentifier)\"" }
+        #endif
+        return "identifier \"\(bundleIdentifier)\" and anchor apple generic"
+            + " and certificate leaf[subject.OU] = \"\(developerTeamID)\""
+    }
+
+    #if DEBUG
+    /// Unit tests swap in ad-hoc signed fixtures, which can't carry our team's certificate.
+    nonisolated(unsafe) static var requirementOverrideForTests: String?
+    #endif
+
     /// The bundle id every installed and downloaded Furl must have.
     static var bundleIdentifier: String {
         #if DEBUG
@@ -255,7 +274,7 @@ enum UpdateInstaller {
         }
         let verify = ShellRunner.run("/usr/bin/codesign", arguments: [
             // "-R=<text>": the leading "=" makes codesign read an inline requirement, not a file.
-            "--verify", "--strict", "-R=identifier \"\(UpdateConfig.bundleIdentifier)\"", url.path,
+            "--verify", "--strict", "-R=\(UpdateConfig.codeRequirement)", url.path,
         ], timeout: 120)
         guard verify.exitCode == 0 else { throw Failure(message: "The new version's code signature is broken.") }
     }

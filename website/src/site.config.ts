@@ -6,7 +6,7 @@
 
 export const site = {
   // Payments: Dodo Payments (merchant of record). With checkoutUrl empty the pricing card is a free download.
-  /** Direct link to the .dmg (ad-hoc signed, not notarised: first launch needs Open Anyway). Used for $0, and for any amount while checkoutUrl is empty. */
+  /** Direct link to the .dmg (Developer ID signed and notarized). Used for $0, and for any amount while checkoutUrl is empty. */
   downloadUrl: "https://github.com/punitm0/furl/releases/latest/download/Furl.dmg",
   /**
    * Dodo Payments static payment link for the one-time, Pay What You Want "Furl" product:

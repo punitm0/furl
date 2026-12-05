@@ -28,7 +28,7 @@ enum AppServices {
             AppWindows.showAbout(state: state)
         }
         notifications.onCleanNow = {
-            Task { await confirmAndCleanFromNotification() }
+            Task { await confirmAndCleanSafe(trigger: .notification) }
         }
         notifications.onAskClean = {
             Task { await scheduler.approvePendingFromNotification() }
@@ -83,8 +83,9 @@ enum AppServices {
         }
     }
 
-    /// "Clean now" on the low-disk notification: confirm in a regular alert, then clean safe items.
-    private static func confirmAndCleanFromNotification() async {
+    /// "Clean now" on the low-disk notification and the command bar's Clean Safe Items…: confirm in a
+    /// regular alert, then clean safe items.
+    static func confirmAndCleanSafe(trigger: AutoSweepRun.Trigger) async {
         AppWindows.activateForWindow()
         // A settled, fresh scan: never a number from a scan that is still streaming in.
         let plan = await state.freshSafeCleanupPlan()
@@ -106,7 +107,7 @@ enum AppServices {
         alert.addButton(withTitle: "Cancel")
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         // Exactly what the alert described, even if a scan finished while it was up.
-        await state.cleanSafeItems(store: autoSweep, trigger: .notification, confirmedPaths: plan.paths)
+        await state.cleanSafeItems(store: autoSweep, trigger: trigger, confirmedPaths: plan.paths)
     }
 }
 
@@ -268,7 +269,7 @@ struct FurlApp: App {
                 .disabled(state.isScanningAny)
 
                 Button("Rescan Current Section") {
-                    Task { await rescanCurrentSection() }
+                    Task { await Self.rescanCurrentSection(state) }
                 }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
                 .disabled(state.isScanningAny)
@@ -282,6 +283,14 @@ struct FurlApp: App {
             }
 
             CommandGroup(after: .sidebar) {
+                Divider()
+                // CommandBar board: View › Jump to… ⌘K.
+                Button("Jump to…") {
+                    guard !OnboardingStore.shared.isActive else { return }
+                    AppWindows.showMain(section: nil, state: state)
+                    CommandBarStore.shared.toggle()
+                }
+                .keyboardShortcut("k", modifiers: [.command])
                 Divider()
                 // ⌘1…⌘9 only: there are more sections than digit keys.
                 ForEach(Array(SidebarSection.allCases.prefix(9).enumerated()), id: \.element) { index, section in
@@ -318,8 +327,9 @@ struct FurlApp: App {
         .windowResizability(.contentSize)
     }
 
+    /// Also used by the command bar's Rescan This Section.
     @MainActor
-    private func rescanCurrentSection() async {
+    static func rescanCurrentSection(_ state: AppState) async {
         switch state.selectedSection {
         case .dashboard: await state.scanAll()
         case .worktrees: await state.scanWorktrees()
@@ -331,9 +341,12 @@ struct FurlApp: App {
         case .duplicates: await state.scanDuplicates()
         case .smartReview: await state.scanSmartReview()
         case .processes: await ProcessesStore.shared.refresh()
+        case .startupItems: await StartupItemsStore.shared.refresh()
         case .compress: await AppServices.compress.scan()
+        case .cloud: CloudStore.shared.scan()
         case .activity: ActivityLog.shared.refreshRestorable()
         case .find: await state.scanAll()
+        case .security: await SecurityStore.shared.refresh()
         }
     }
 }

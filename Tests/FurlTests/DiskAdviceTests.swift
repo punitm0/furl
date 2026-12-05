@@ -81,9 +81,11 @@ final class DiskAdviceTests: XCTestCase {
     }
 
     /// SimplerNav: Compress joins "Free up space", Processes gets "Running now", ⌘1–⌘8 unchanged.
+    /// Cloud Cleanup comes after Compress so it takes no existing shortcut.
     func testSimplerNavGroupsKeepShortcutOrder() {
-        XCTAssertEqual(SidebarGroup.allCases, [.overview, .freeUpSpace, .runningNow, .explore])
-        XCTAssertEqual(SidebarGroup.freeUpSpace.sections.last, .compress)
+        XCTAssertEqual(SidebarGroup.allCases, [.overview, .freeUpSpace, .runningNow, .macHealth, .explore])
+        XCTAssertEqual(Array(SidebarGroup.freeUpSpace.sections.suffix(2)), [.compress, .cloud])
+        XCTAssertEqual(SidebarGroup.macHealth.sections, [.startupItems, .security])
         XCTAssertEqual(SidebarGroup.runningNow.sections, [.processes])
         XCTAssertEqual(Array(SidebarSection.allCases.prefix(8)),
                        [.dashboard, .smartReview, .junk, .worktrees, .duplicates, .largeFiles, .apps, .compress])

@@ -88,6 +88,20 @@ export function breadcrumbs(items: { name: string; path: string }[]): Thing {
   };
 }
 
+/** The About page: a short letter from the maker about the app. */
+export function aboutPage(): Thing {
+  const url = `${SITE}/about/`;
+  return {
+    "@type": "AboutPage",
+    "@id": `${url}#page`,
+    name: "Why I'm building Furl",
+    url,
+    inLanguage: "en",
+    isPartOf: { "@id": SITE_ID },
+    about: { "@id": APP_ID },
+  };
+}
+
 export function guideArticle(guide: {
   id: string;
   title: string;
@@ -128,7 +142,7 @@ export function installHowTo(): Thing {
     "@id": `${url}#howto`,
     name: "Opening Furl the first time",
     description:
-      "Furl isn't notarized by Apple yet, so the first time you open it macOS asks you to approve it in System Settings. It takes about a minute, once per version.",
+      "Furl 1.4 and earlier aren't notarized by Apple, so the first time you open one macOS asks you to approve it in System Settings. Newer versions open like any other app.",
     url,
     totalTime: "PT1M",
     step: steps.map(([name, text], i) => ({

@@ -1,4 +1,20 @@
 #!/usr/bin/env bash
+# Builds build/Furl.app (release, universal) and signs it.
+#
+# Signing:
+#   - With a "Developer ID Application" certificate in the keychain, the app is signed with it, with the
+#     hardened runtime, a secure timestamp and Resources/Furl.entitlements. That build can be notarized
+#     (scripts/make_dmg.sh does it; see scripts/notarize.sh).
+#   - Without one, it falls back to ad-hoc signing, so anyone can still build and run Furl.
+#
+#   FURL_SIGN_IDENTITY   a codesigning identity (name or SHA-1) to use instead of auto-detecting one;
+#                        "-" forces ad-hoc signing.
+#
+# One-time setup for Developer ID signing (the release machine only):
+#   1. Xcode › Settings › Accounts › your team › Manage Certificates… › + › Developer ID Application.
+#      (Or create it at developer.apple.com and double-click the downloaded .cer.)
+#   2. Check: security find-identity -v -p codesigning   lists "Developer ID Application: … (TEAMID)".
+#   3. For notarization, see the header of scripts/notarize.sh.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -94,13 +110,15 @@ cat > "$CONTENTS_DIR/Info.plist" << 'EOF'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.4.0</string>
+    <string>1.5.0</string>
     <key>CFBundleVersion</key>
-    <string>5</string>
+    <string>6</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>NSHumanReadableCopyright</key>
     <string>Copyright (c) 2026 Punit Makwana. MIT License.</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Furl asks Finder to empty the Trash when it can’t read the Trash folder itself.</string>
     <key>NSHighResolutionCapable</key>
     <true/>
 </dict>
@@ -109,10 +127,45 @@ EOF
 
 printf "APPL????" > "$CONTENTS_DIR/PkgInfo"
 
-# Ad-hoc sign the whole bundle so Info.plist and resources are sealed. Without a Developer ID the
-# app can't be notarized, but an unsealed bundle downloaded from the web is reported as "damaged"
-# with no way to open it; a sealed ad-hoc one gets the normal "Open Anyway" path instead.
-codesign --force --sign - --identifier app.getfurl.furl "$BUNDLE_DIR"
-codesign --verify --strict "$BUNDLE_DIR"
+# Pick the signing identity: FURL_SIGN_IDENTITY, else the first Developer ID Application certificate.
+SIGN_IDENTITY="${FURL_SIGN_IDENTITY:-}"
+if [[ -z "$SIGN_IDENTITY" ]]; then
+  SIGN_IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null \
+    | awk -F'"' '/"Developer ID Application: / { print $2; exit }')"
+fi
+
+# Nested code is signed before the code that contains it (never --deep). Today the bundle has only the
+# main executable; this picks up frameworks, helpers or plug-ins if any are added later.
+sign_nested() {
+  local dir
+  for dir in Frameworks Helpers PlugIns Library/LoginItems XPCServices; do
+    [[ -d "$CONTENTS_DIR/$dir" ]] || continue
+    find "$CONTENTS_DIR/$dir" -depth \( -name '*.dylib' -o -name '*.framework' -o -name '*.app' \
+      -o -name '*.xpc' -o -name '*.appex' -o \( -type f -perm -u+x \) \) -print0 \
+      | while IFS= read -r -d '' item; do "$@" "$item"; done
+  done
+}
+
+if [[ -n "$SIGN_IDENTITY" && "$SIGN_IDENTITY" != "-" ]]; then
+  echo "Signing with: $SIGN_IDENTITY"
+  ENTITLEMENTS="$ROOT_DIR/Resources/Furl.entitlements"
+  sign_nested codesign --force --sign "$SIGN_IDENTITY" --options runtime --timestamp
+  codesign --force --sign "$SIGN_IDENTITY" --options runtime --timestamp \
+    --entitlements "$ENTITLEMENTS" --identifier app.getfurl.furl "$BUNDLE_DIR"
+  codesign --verify --strict --deep "$BUNDLE_DIR"
+  # Read it into a variable first: with pipefail, `grep -q` quitting early fails the pipe through SIGPIPE.
+  SIGN_INFO="$(codesign -dvv "$BUNDLE_DIR" 2>&1)"
+  if [[ "$SIGN_INFO" != *$'\nAuthority=Developer ID Application'* ]]; then
+    echo "Warning: $SIGN_IDENTITY isn't a Developer ID Application certificate, so this build can't be notarized." >&2
+  fi
+else
+  # Ad-hoc: seal the bundle so Info.plist and resources are covered. An unsealed bundle downloaded
+  # from the web is reported as "damaged" with no way to open it; a sealed ad-hoc one gets the normal
+  # "Open Anyway" path instead. It can't be notarized.
+  echo "No Developer ID Application certificate found; signing ad-hoc (can't be notarized)."
+  sign_nested codesign --force --sign -
+  codesign --force --sign - --identifier app.getfurl.furl "$BUNDLE_DIR"
+  codesign --verify --strict "$BUNDLE_DIR"
+fi
 
 echo "Packaged: $BUNDLE_DIR"

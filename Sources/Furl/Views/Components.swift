@@ -302,6 +302,8 @@ struct ScanningPlaceholder: View {
     /// The scan's live status: before the first result arrives the placeholder says what's being
     /// looked at and shows the same progress bar as the live strip (canvas "Results still arriving").
     var status: LiveScanStatus? = nil
+    /// The line under the message when there's no live status.
+    var hint = "This can take a minute on large folders."
 
     var body: some View {
         VStack(spacing: 10) {
@@ -322,7 +324,7 @@ struct ScanningPlaceholder: View {
                     .clipShape(Capsule())
                     .padding(.top, 2)
             } else {
-                Text("This can take a minute on large folders.")
+                Text(hint)
                     .font(Theme.caption)
                     .foregroundStyle(Theme.inkSecondary)
             }
@@ -380,6 +382,8 @@ struct SelectionActionBar: View {
     var onAddToTray: (() -> Void)? = nil
     /// "⌘⌫" hint after the action (Worktrees, Duplicates, Large Files boards; not on the Junk board).
     var showsShortcutHint: Bool = true
+    /// Similar photos: "Select Close Matches".
+    var selectAllTitle: String = "Select All"
     let onSelectAll: () -> Void
     let onSelectNone: () -> Void
     let onAction: () -> Void
@@ -405,7 +409,7 @@ struct SelectionActionBar: View {
             .font(Theme.body)
             .monospacedDigit()
 
-            Button("Select All", action: onSelectAll)
+            Button(selectAllTitle, action: onSelectAll)
                 .buttonStyle(SweepLinkStyle())
                 .disabled(totalCount == 0)
             Button("Select None", action: onSelectNone)

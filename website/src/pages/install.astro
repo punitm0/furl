@@ -13,14 +13,14 @@ const reportUrl = githubPath("/issues/new");
 ---
 <Base
   title="How to open Furl the first time on your Mac · Furl"
-  description="Furl isn't notarized by Apple yet, so macOS asks you to approve it the first time you open it. Here's how, step by step. It takes about a minute."
+  description="Newer versions of Furl are notarized by Apple and open like any other app. Furl 1.4 and earlier need a one-time approval. Here's how, step by step."
 >
   <Header />
   <main id="main" class="install-page">
     <div class="install-hero">
       <span class="install-eyebrow">INSTALL HELP</span>
       <h1>Opening Furl the first time</h1>
-      <p>Open Furl once, then click <strong>Open Anyway</strong> in System Settings → Privacy &amp; Security. macOS asks because Furl is free and open source and isn't notarized by Apple yet. It takes about a minute, once per version.</p>
+      <p>Newer versions of Furl are notarized by Apple, so they open like any other app. Furl 1.4 and earlier aren't: open Furl once, then click <strong>Open Anyway</strong> in System Settings → Privacy &amp; Security. It takes about a minute, once per version.</p>
     </div>
 
     <!-- Revealed by the script below; without JS both step lists show, the Sonoma one under its own label. -->
@@ -154,12 +154,12 @@ const reportUrl = githubPath("/issues/new");
         <span>Furl asks for this when it first opens. Click <strong>Open System Settings</strong>, turn on Furl in <strong>Privacy &amp; Security › Full Disk Access</strong>, then come back. Not in the list? Click <strong>+</strong> and choose Furl in Applications. Furl notices by itself; if macOS asks to reopen Furl, say yes. Furl only reads names and sizes. Without it, totals will be lower.</span>
       </div>
       <div class="install-card">
-        <strong>After each update</strong>
-        <span>macOS sees every new version as a new app. Approve it once more with the steps above, then turn Full Disk Access back on: in <strong>Privacy &amp; Security › Full Disk Access</strong>, select Furl, click <strong>−</strong>, then add it again with <strong>+</strong>. Switching the old entry off and on doesn't help. Furl reminds you when it notices.</span>
+        <strong>After updating</strong>
+        <span>macOS saw every new version of Furl 1.4 and earlier as a new app, and forgets Full Disk Access once more when you update from one. If macOS asks, approve it with the steps above, then turn Full Disk Access back on: in <strong>Privacy &amp; Security › Full Disk Access</strong>, select Furl, click <strong>−</strong>, then add it again with <strong>+</strong>. Switching the old entry off and on doesn't help. Furl reminds you when it notices.</span>
       </div>
       <div class="install-card">
         <strong>Why macOS asks</strong>
-        <span>Notarization is Apple's automated check for apps signed with a paid Developer ID. Furl is a free, open-source project and isn't notarized yet; we plan to be. Until then you can read every line of the source on GitHub, compare the download's SHA-256 with the one on the release page, or build Furl yourself.</span>
+        <span>Notarization is Apple's automated check for apps signed with a paid Developer ID. Furl 1.4 and earlier weren't notarized; newer versions are. Either way you can read every line of the source on GitHub, compare the download's SHA-256 with the one on the release page, or build Furl yourself.</span>
       </div>
       <div class="install-card install-terminal">
         <details open>

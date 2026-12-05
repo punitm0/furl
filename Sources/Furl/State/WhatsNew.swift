@@ -16,6 +16,15 @@ enum WhatsNew {
     static let changelogURL = URL(string: "https://getfurl.app/changelog")!
 
     static let bundled: [Notes] = [
+        Notes(version: "1.5.0", lines: [
+            "Click macOS & system on the storage bar to see what System Data really is.",
+            "Cloud Cleanup makes files already in iCloud Drive online-only. Nothing is deleted.",
+            "Duplicates now finds similar photos and old screenshots, and keeps the best shot.",
+            "Startup Items shows what opens with your Mac, including leftovers of removed apps.",
+            "A read-only Security checklist sits under Mac health.",
+            "Press \u{2318}K to jump to any section or action.",
+            "Furl is now notarized by Apple, so it opens without the Open Anyway step."
+        ]),
         Notes(version: "1.4.0", lines: [
             "Furl offers to move itself to Applications and ejects the disk image.",
             "First launch is two short screens: two promises and one permission.",

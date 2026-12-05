@@ -7,7 +7,7 @@ Furl updates itself from GitHub Releases. The app downloads `Furl.dmg` only when
 - the Ed25519 signature verifies against `UpdateConfig.signingPublicKey` (`Sources/Furl/Services/UpdateInstaller.swift`);
 - the app inside has the bundle id `app.getfurl.furl`;
 - the app's version equals the release tag and is newer than the installed one;
-- its code signature verifies.
+- its code signature verifies and comes from our Developer ID team (`UpdateConfig.developerTeamID`; from 1.5.0 on).
 
 If any of these files is missing, people see a Download button instead, which also happens when the copy can't
 replace itself. A release without the `.sig` still works, but nobody gets it automatically.
@@ -28,7 +28,10 @@ replace itself. A release without the `.sig` still works, but nobody gets it aut
    version doesn't match the tag.
 2. Add the release to `website/src/data/changelog.ts`.
 3. `swift build` (zero warnings) and `swift test`.
-4. `./scripts/build_app.sh`, then `./scripts/make_dmg.sh`. Check that it printed:
+4. `./scripts/build_app.sh`, then `./scripts/make_dmg.sh`. Releases must be Developer ID signed and notarized
+   (one-time setup: headers of `scripts/build_app.sh` and `scripts/notarize.sh`). Check that it printed:
+   - `Signing with: Developer ID Application: …` (not "signing ad-hoc")
+   - `Notarized and stapled: …/build/Furl.app` and `Notarized and stapled: …/build/Furl.dmg`
    - `Wrote: …/build/Furl.dmg.sha256`
    - `Wrote: …/build/Furl.dmg.sig` (no "no update signing key" warning)
    The DMG window's footer shows the app's version (`scripts/make_dmg_background.swift` draws it). After a
@@ -36,6 +39,7 @@ replace itself. A release without the `.sig` still works, but nobody gets it aut
    images match too.
    Then open Furl from the mounted DMG on a Mac where it isn't installed: it should offer **Move to
    Applications**, reopen from Applications without a second Gatekeeper prompt, and eject the disk image.
+   A notarized build should open with no "Not Opened" warning at all, even on its first launch.
    (When running `build/Furl.app` from the repo, `defaults write app.getfurl.furl FurlSkipMoveCheck -bool YES`
    turns the offer off.)
 5. Optional sanity check: `swift scripts/sign_update.swift sign build/Furl.dmg` signs again and checks the new

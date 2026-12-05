@@ -218,7 +218,7 @@ struct SettingsView: View {
 }
 
 /// Settings › Permissions, per the UpdatePermissions board: status for this version, the
-/// "turn it on again after each update" note (with steps while it's off), and the actions.
+/// "turn it on again after updating" note (with steps while it's off), and the actions.
 private struct FullDiskAccessPane: View {
     @ObservedObject private var access = FullDiskAccess.shared
 
@@ -286,10 +286,10 @@ private struct FullDiskAccessPane: View {
 
     private var updateNote: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("After each update, turn it on again")
+            Text("After updating, turn it on again")
                 .font(.system(size: 12.5, weight: .bold))
                 .foregroundStyle(Theme.ink)
-            Text("Furl isn't notarized yet, so macOS treats every new version as a new app and forgets this permission.")
+            Text("Furl 1.4 and earlier weren't notarized, so macOS may treat the new version as a new app and forget this permission once.")
                 .foregroundStyle(Theme.inkTertiary)
                 .fixedSize(horizontal: false, vertical: true)
             if !access.isGranted {
