@@ -89,7 +89,11 @@ enum ShellRunner {
                 exited.wait()
             }
         }
-        group.wait()
+        // A helper the program started can keep our pipes open after it exits or is killed; don't wait on it forever.
+        if group.wait(timeout: .now() + (timedOut ? 2 : timeout)) == .timedOut {
+            return ShellOutput(exitCode: -2, stdout: "", stderr: "Output didn't close after the program ended",
+                               timedOut: true)
+        }
 
         let decoded = String(data: stdoutData, encoding: .utf8)
         return ShellOutput(

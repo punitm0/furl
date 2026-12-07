@@ -186,7 +186,9 @@ final class SecurityParsersTests: XCTestCase {
     }
 
     /// Runs the real checks on this Mac: every row comes back, in order, and nothing crashes.
-    func testCheckAllOnThisMac() async {
+    func testCheckAllOnThisMac() async throws {
+        // CI runners are VMs where these system tools can block; the parsers above cover the logic.
+        if ProcessInfo.processInfo.environment["CI"] != nil { throw XCTSkip("needs a real Mac") }
         let checks = await SecurityChecker.checkAll()
         XCTAssertEqual(checks.map(\.id), SecurityCheckID.allCases)
         for check in checks { print("security-check", check.id.rawValue, check.label, check.detail ?? "") }
